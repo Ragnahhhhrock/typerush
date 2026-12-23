@@ -1,0 +1,21 @@
+:root{
+  --ink:#161514; --paper:#fffdf4; --yellow:#ffda46; --lilac:#b599ff;
+  --coral:#ff7556; --mint:#93e6ad; --error:#ff927c; --focus:#4235cc;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px;
+  --space-6:24px; --space-8:32px; --target:44px;
+  --radius-sm:10px; --radius:18px; --radius-lg:22px;
+  --edge:3px solid var(--ink); --shadow:3px 4px 0 var(--ink);
+  --control:700 1rem/1.25 Arial,Helvetica,sans-serif;
+  --body:16px Arial,Helvetica,sans-serif;
+  --flip:260ms; --key:84ms; --press:140ms;
+  font:var(--body); color:var(--ink); background:var(--yellow)
+}
+
+.tr-surface{background:var(--paper);border:var(--edge);border-radius:var(--radius);box-shadow:var(--shadow);padding:var(--space-4)}
+.tr-button{font:var(--control);color:var(--paper);background:var(--ink);border:var(--edge);border-radius:var(--radius);min-height:var(--target);padding:var(--space-3) var(--space-6);cursor:pointer;transition:transform var(--press)}
+.tr-button:active{transform:translateY(2px)}
+.tr-button:focus-visible{outline:4px solid var(--focus);outline-offset:4px}
+.tr-option{background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
+.tr-option[data-state=hit]{background:var(--mint)}
+.tr-option[data-state=miss]{background:var(--error)}
+@media(prefers-reduced-motion:reduce){.tr-button{transition:none}}

@@ -1,0 +1,12 @@
+{
+  "name": "typerush",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "test": "node scripts/build.cjs && node test/verify.cjs && node test/sim.cjs && node test/test-db.mjs && node test/music.cjs"
+  }
+}

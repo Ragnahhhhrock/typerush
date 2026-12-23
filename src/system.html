@@ -1,0 +1,70 @@
+<!doctype html><html lang="en-AU"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, follow"><title>Type Rush — Design system</title>
+<style>
+@TOKENS@
+*{box-sizing:border-box}body{margin:0;background:var(--paper);line-height:1.5}a{color:inherit;text-underline-offset:4px;font-weight:bold}header{background:var(--yellow);border-bottom:var(--edge);background-image:radial-gradient(#70450224 1px,transparent 1px);background-size:15px 15px}
+main,.shell{width:min(100% - 40px,1040px);margin:auto}nav,footer,.row,.head{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}nav,footer{padding:24px 0;font-weight:bold}
+.hero{padding:clamp(28px,6vw,72px) 0;display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:7%}
+.logo{display:grid;grid-template-columns:48% 49%;gap:3%;max-width:520px;position:relative;align-items:center}.logo span+span{transform:translateY(-14%)}.logo:after{content:"";position:absolute;left:51%;right:0;height:10%;bottom:0;border-top:5px solid;border-radius:50%;rotate:-3deg}
+h1,h2,h3,p{margin:0}h1,h2{letter-spacing:-.055em;line-height:1.04;font-weight:900}h1{font-size:clamp(2rem,4vw,3.2rem);margin-bottom:14px}h2{font-size:clamp(2rem,4vw,2.55rem)}h3{font-size:1.25rem;letter-spacing:-.03em;margin-bottom:8px}article{padding:42px 0;border-bottom:2px solid}
+.head{margin-bottom:24px}.head p{max-width:470px}code{font:600 .92rem Consolas,monospace}
+.palette,.examples,.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.palette button{width:100%;height:96px;border:var(--edge);border-radius:var(--radius);box-shadow:var(--shadow);cursor:copy;display:block;margin-bottom:13px}
+.palette b{text-transform:capitalize;display:inline-block;margin-right:10px}.palette small{display:block;font-size:.92rem}
+.examples{grid-template-columns:1fr 1fr}.examples p+p{margin-top:10px}button:focus-visible,a:focus-visible{outline:4px solid var(--focus);outline-offset:4px}
+.tr-option img{display:block;object-fit:contain;width:100%;height:49px;margin:0 auto 9px}.tr-option{padding:16px 6px}.tr-option:hover{transform:translateY(-3px)}.controls{margin:22px 0}
+.label{display:inline-block;background:var(--lilac);border:2px solid;border-radius:9px;padding:4px 10px;font-size:.85rem;letter-spacing:.03em;font-weight:800;transform:rotate(-2deg)}
+.type{display:grid;gap:12px}.type p{padding:18px 0;border-top:1px solid #16151444}.type span{display:block;font-weight:bold;font-size:.94rem;margin-top:8px;letter-spacing:0}
+table{width:100%;border-collapse:collapse}td,th{padding:12px 8px 12px 0;border-bottom:1px solid #16151444;text-align:left;vertical-align:top}tr td:first-child{font-weight:bold}
+.social img{width:100%;border:var(--edge);border-radius:var(--radius)}.social{align-items:center}#copy{font-weight:bold}
+@media(max-width:690px){.hero,.examples{grid-template-columns:1fr;gap:26px}.palette,.controls{grid-template-columns:1fr 1fr;gap:14px}.logo{width:82%;margin:10px auto}.hero{padding-bottom:32px}.head{gap:12px}article{padding:30px 0}td,th{font-size:.9rem}.palette button{height:76px}}
+@media print{article,.hero{break-inside:avoid}*{print-color-adjust:exact}.head{margin-bottom:12px}article{padding:22px 0}}
+</style></head><body>
+<header><div class="shell"><nav><span class="label">30 PRODUCTS 30 DAYS</span><a href="https://typerush.30products30days.com/">Play Type Rush</a></nav>
+<div class="hero"><div class="logo" role="img" aria-label="Type Rush">@FIRST@@LAST@</div>
+<div><h1>Design system</h1><p>Bold type, a yellow tabletop and a fan of three cards. Keep the font sample front and centre, especially on a small screen.</p></div></div></div></header>
+<main><article><div class="head"><h2>Colour</h2><p id="copy" role="status">Select a swatch to copy its hex value.</p></div>
+<div class="palette">@PALETTE@</div></article>
+<article><div class="head"><h2>Typography</h2></div>
+<div class="examples"><div><div class="logo" role="img" aria-label="Type Rush">@FIRST@@LAST@</div><br><h3>Wordmark</h3><p>Use Franklin Gothic Heavy for Type and bold italic Bodoni MT for Rush. Preserve the underline and keep clear space equal to the height of the lowercase u.</p></div>
+<div class="type"><p style="font-weight:900;font-size:2.5rem;letter-spacing:-.06em;line-height:1.1">High scores<span>Heading · Arial Bold · 32–45 px</span></p>
+<p style="font-weight:700;font-size:1.3rem">Start game<span>Primary action · 21 px</span></p>
+<p>Remember the letters. Pick the matching font.<span>Body · 16–20 px · 1.4 line height</span></p><p>Use the supplied type samples for all 16 fonts. Installed fonts vary by device.</p></div></div></article>
+<article><div class="head"><h2>Controls</h2><p>Choose a sample below to see the feedback states.</p></div>
+<div class="row"><button class="tr-button" id="reset">Reset example</button><b id="feedback" role="status">Impact is the match.</b></div>
+<div class="controls">@PICKS@</div>
+<div class="examples"><div class="tr-surface"><h3>Layout</h3><p>Use a 4 px spacing unit. Leave 12–14 px between choices, with 16–24 px around a panel. Keep the live game within 510 px and the main action within 380 px.</p></div>
+<div class="tr-surface"><h3>Shape and focus</h3><p>Use 3 px ink outlines, 18 px rounded corners and a hard shadow offset 3 px across and 4 px down. Allow at least 44 px for touch targets and a visible 4 px keyboard focus ring.</p></div></div></article>
+<article><div class="head"><h2>Motion and play</h2><p>Use motion to show what changed. The clock starts when all the letters or choices are visible.</p></div>
+<table><thead><tr><th>Interaction</th><th>Timing</th><th>Behaviour</th></tr></thead>
+<tbody><tr><td>Opening</td><td>560–590 ms</td><td>Fan the cards, lift the title letters and draw the underline.</td></tr>
+<tr><td>Tutorial</td><td>10 seconds</td><td>Play once. Keep pause, replay and Start game available.</td></tr>
+<tr><td>Sample</td><td>84 ms per letter</td><td>Reveal one complete letter at a time. Hold for 3.2 to 0.68 seconds.</td></tr>
+<tr><td>Choices</td><td>260 ms flip</td><td>Show four fonts. Allow 8.4 to 3 seconds to answer.</td></tr>
+<tr><td>Feedback</td><td>320–330 ms</td><td>Pop with a tick for correct. Shake with a cross for incorrect.</td></tr></tbody></table>
+<br><p>With reduced motion, show complete samples immediately and let players step through the tutorial manually. Keep the same time allowances. Use sound as an optional cue.</p></article>
+<article><div class="head"><h2>Social cards</h2></div><div class="examples social">
+<img alt="Type Rush social image with fanned A, g and R cards" src="data:image/png;base64,@PREVIEW@">
+<div><h3>Guess the font</h3><p>Set the name against yellow with the lavender A, cream g and coral R. Keep the letters and subtitle readable at thumbnail size.</p>
+<p><a href="https://typerush.30products30days.com/Type-Rush-Open-Graph.png">Open Graph · 1200 × 630</a></p>
+<p><a href="https://typerush.30products30days.com/Type-Rush-Twitter.png">X / Twitter · 1200 × 600</a></p></div></div></article>
+<footer><span>Type Rush · Malcolm Gordon</span><a href="https://typerush.30products30days.com/type-rush.css">CSS tokens and components</a></footer></main>
+<script>
+for(const swatch of document.querySelectorAll('[data-hex]'))swatch.onclick=async()=>{
+ const hex=swatch.dataset.hex.toUpperCase()
+ try{await navigator.clipboard.writeText(hex);document.querySelector('#copy').textContent='Copied '+hex}
+ catch{document.querySelector('#copy').textContent=hex}
+}
+const picks=[...document.querySelectorAll('.tr-option')],feedback=document.querySelector('#feedback')
+function choose(i){
+ picks.forEach((p,j)=>{
+ const state=i<0?'idle':j===2?'hit':i===j?'miss':'idle'
+ p.dataset.state=state
+ p.lastChild.textContent=(state==='hit'?'✓ ':state==='miss'?'× ':'')+['Arial','Georgia','Impact','Papyrus'][j]
+ })
+ feedback.textContent=i<0?'Find Impact.':i===2?'Correct!':'The match is Impact.'
+}
+picks.forEach((p,i)=>p.onclick=()=>choose(i))
+document.querySelector('#reset').onclick=()=>choose(-1)
+</script></body></html>

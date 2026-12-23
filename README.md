@@ -1,0 +1,36 @@
+# Type Rush
+
+[Play Type Rush](https://typerush.30products30days.com/) · [Design system](https://typerush.30products30days.com/design-system)
+
+Remember the lettering, then pick its typeface from four cards. Ten rounds get progressively shorter. A correct answer earns 100 points plus up to 100 more for speed.
+
+![Type Rush game artwork](assets/Type-Rush-Open-Graph.png)
+
+## Build and test
+
+Use Node.js 24 or later. The project uses built-in Node modules and needs no dependency installation.
+
+```sh
+npm run build
+npm test
+```
+
+Open `dist/index.html` to play offline. Scores on this device use local storage. The shared leaderboard requires Cloudflare Pages and D1. Tests run simulations and an in-memory database without posting to the live leaderboard.
+
+## Project files
+
+- `src/game.html` contains the mobile UI, animated tutorial, game logic, metadata and analytics.
+- `src/rush.json` contains the rendered lettering and card artwork. No system fonts are required for the samples.
+- `src/lofi.js` renders a looping soundtrack with Web Audio. Music and effects have separate switches.
+- `src/type-rush.css` provides shared design tokens. The build embeds them into the game and the guide in `src/system.html`.
+- `src/_worker.js` handles game sessions and leaderboard requests. It creates the tables on first use.
+- `assets/` holds the Open Graph and X card images.
+- `scripts/` builds the site and `test/` checks the game, tutorial, music, images, metadata and score handling.
+
+## Deploy
+
+Build first. Upload the contents of `dist/` at the root of a Cloudflare Pages deployment, keeping `_worker.js` alongside `index.html`. Bind the D1 database as `SCORES`. Use a separate database for any preview that needs shared scores.
+
+The production project is `typerush-30p30d`. It uses direct upload. A GitHub commit alone does not publish a release.
+
+For a fork, replace the canonical host, analytics measurement ID and Stripe payment link in the templates and update the corresponding tests before publishing.
