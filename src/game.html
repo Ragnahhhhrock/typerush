@@ -244,6 +244,26 @@ tr.mine{background:#ffed99}
 .coffee:focus-visible{outline:4px solid var(--focus);outline-offset:4px}
 .coffee:hover,#demoControl:hover{background:#eee4ff}
 #result .coffee{margin:0}
+.series{display:inline-flex;align-self:center;align-items:center;gap:10px;min-height:46px;max-width:100%;margin:12px auto 4px;padding:5px 19px 5px 8px;background:#ffd21f;color:#0f1b3d;border:3px solid #0f1b3d;border-radius:999px;box-shadow:4px 4px #0f1b3d;font:700 15px/1.2 'DM Sans',Arial,sans-serif;text-decoration:none;text-align:center}
+.series img{display:block;flex:none}
+.series:focus-visible{outline:4px solid var(--focus);outline-offset:5px}
+.series:active{transform:translate(2px,2px);box-shadow:2px 2px #0f1b3d}
+#play:not([hidden])~.series{display:none}
+@media(hover:hover){.series:hover{background:#ffdf5b}}
+@media(max-height:800px){
+ #home{padding-top:8px}
+ #home .coffee{margin-top:10px}
+ .series{margin-top:8px;min-height:44px;padding-block:3px}
+}
+@media(min-height:731px) and (max-height:800px){
+ #home .art{width:min(76%,36svh);margin-bottom:16px}
+}
+@media(max-height:650px) and (orientation:portrait){
+ #home .art{width:26svh;margin-bottom:9px}
+ #home .meta{display:none}
+ #home{padding-top:3px}
+}
+@media(max-width:355px){.series{font-size:14px;gap:6px;padding-right:13px}}
 @keyframes typeLift{0%{opacity:0;translate:0 .35em;rotate:-6deg}70%{opacity:1;translate:0 -.09em}100%{translate:0 0}}
 @media(prefers-reduced-motion:no-preference){
  h1 .lettering img{animation:typeLift .19s var(--delay) ease-out backwards}
@@ -350,6 +370,7 @@ tr.mine{background:#ffed99}
 <div class="buttons"><button id="review" class="link">Review fonts</button><button id="resultScores" class="link">High scores</button><button class="link" id="menu">Main menu</button></div>
 <a class="coffee" href="https://buy.stripe.com/9B6cMX2TT3tPaFi0UcaAw00?client_reference_id=typerush_coffee" target="_blank" rel="noopener noreferrer" aria-label="Buy me a coffee for 5 Australian dollars on Stripe, opens in a new tab"><span aria-hidden="true">☕</span> Buy me a coffee <b>A$5</b></a>
 </section>
+<a class="series" href="https://30products30days.com/?ref=badge" target="_blank" rel="noopener" aria-label="Part of 30 Products 30 Days, opens in a new tab"><img width="32" height="32" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%20role%3D%22img%22%20aria-label%3D%2230%20Products%2030%20Days%20badge%22%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2258%22%20r%3D%2246%22%20fill%3D%22%230F1B3D%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2252%22%20r%3D%2246%22%20fill%3D%22%23FFD21F%22%20stroke%3D%22%230F1B3D%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M33.075%2068.7Q29.724999999999998%2068.7%2027.25%2068.05000000000001Q24.775%2067.4%2023.099999999999998%2066.15Q21.424999999999997%2064.9%2020.549999999999997%2063.050000000000004Q19.674999999999997%2061.2%2019.575%2058.8L26.974999999999998%2057.0Q26.974999999999998%2058.2%2027.4%2059.225Q27.824999999999996%2060.25%2028.624999999999996%2060.975Q29.424999999999997%2061.7%2030.599999999999998%2062.075Q31.775%2062.45%2033.325%2062.45Q35.025%2062.45%2036.3%2061.95Q37.575%2061.45%2038.3%2060.425Q39.025%2059.4%2039.025%2057.9Q39.025%2055.85%2037.65%2054.55Q36.275%2053.25%2033.375%2052.8Q30.474999999999998%2052.35%2025.875%2052.85V48.3L36.275%2041.75V41.4L21.275%2041.5V34.949999999999996H45.075V41.849999999999994L34.575%2048.75V49.15Q39.175%2048.849999999999994%2041.925%2050.074999999999996Q44.675%2051.3%2045.925%2053.525Q47.175%2055.75%2047.175%2058.35Q47.175%2061.5%2045.625%2063.825Q44.075%2066.15%2040.95%2067.42500000000001Q37.825%2068.7%2033.075%2068.7ZM61.175000000000004%2068.7Q57.925000000000004%2068.7%2055.325%2067.55000000000001Q52.725%2066.4%2050.900000000000006%2064.225Q49.075%2062.05%2048.125%2058.9Q47.175000000000004%2055.75%2047.175000000000004%2051.7Q47.175000000000004%2046.0%2048.95%2042.15Q50.725%2038.3%2053.95%2036.325Q57.175000000000004%2034.35%2061.425000000000004%2034.35Q65.775%2034.35%2068.9%2036.325Q72.025%2038.3%2073.7%2042.125Q75.375%2045.95%2075.375%2051.5Q75.375%2055.65%2074.4%2058.849999999999994Q73.42500000000001%2062.05%2071.55000000000001%2064.225Q69.67500000000001%2066.4%2067.05000000000001%2067.55000000000001Q64.42500000000001%2068.7%2061.175000000000004%2068.7ZM61.375%2062.35Q62.575%2062.35%2063.62500000000001%2061.775000000000006Q64.67500000000001%2061.2%2065.47500000000001%2059.975Q66.275%2058.75%2066.72500000000001%2056.75Q67.17500000000001%2054.75%2067.17500000000001%2051.9Q67.17500000000001%2048.2%2066.47500000000001%2045.725Q65.775%2043.25%2064.47500000000001%2041.975Q63.175000000000004%2040.7%2061.275000000000006%2040.7Q59.725%2040.7%2058.375%2041.75Q57.025000000000006%2042.8%2056.22500000000001%2045.175Q55.425000000000004%2047.55%2055.425000000000004%2051.55Q55.425000000000004%2054.4%2055.875%2056.45Q56.325%2058.5%2057.125%2059.775Q57.925000000000004%2061.05%2059.0%2061.7Q60.075%2062.35%2061.375%2062.35Z%22%20fill%3D%22%230F1B3D%22%2F%3E%3Cpath%20d%3D%22M100%206%20L104%2018%20L116%2022%20L104%2026%20L100%2038%20L96%2026%20L84%2022%20L96%2018%20Z%22%20fill%3D%22%23FF6F91%22%20stroke%3D%22%230F1B3D%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"><span>Part of 30 Products 30 Days</span></a>
 </main>
 <dialog id="modal" aria-labelledby="modalTitle">
 <div class="roundhead"><h2 id="modalTitle"></h2><button class="circle" id="close" aria-label="Close"><svg><use href="#cross"/></svg></button></div>
