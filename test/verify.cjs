@@ -9,9 +9,7 @@ for(const [kind,height] of [['og',630],['twitter',600]]){
  assert(img.length<1000000);console.log(kind,url.pathname,1200,height)
 }
 assert.equal((h.match(/href="https:\/\/buy.stripe.com\/9B6cMX2TT3tPaFi0UcaAw00\?client_reference_id=typerush_coffee"/g)||[]).length,2)
-const guide=fs.readFileSync(d+'design-system.html','utf8')
-assert(!/@[A-Z]+@/.test(guide))
-new Function(guide.split('<script>')[1].split('</script>')[0])
+assert(!fs.existsSync(d+'design-system.html'))
 const src=fs.readFileSync('test/sim.cjs','utf8').split('async function simulate')[0].replace('node:fs','node:fs')
 new Function('require',src+`
 const control=ids.get('demoControl'), label=ids.get('demoText')

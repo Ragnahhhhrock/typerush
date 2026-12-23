@@ -13,6 +13,7 @@ let preview=fs.readFileSync(base+'Type-Rush-Open-Graph.png').toString('base64')
 let template=fs.readFileSync('src/system.html','utf8')
 const picks=[5,0,1,6].map((n,i)=>'<button class="tr-button tr-option" data-state="'+(['idle','idle','hit','miss'][i])+'"><img alt="" src="'+fonts[n].example+'">'+(['','','✓ ','× '][i])+fonts[n].name+'</button>').join('')
 for(const [k,v] of Object.entries({TOKENS:css,PALETTE:swatches,FIRST:word(art.title),LAST:word(art.font),PICKS:picks,PREVIEW:preview}))template=template.replaceAll('@'+k+'@',()=>v)
-fs.writeFileSync(base+'design-system.html',template)
+fs.mkdirSync('local',{recursive:true})
+fs.writeFileSync('local/design-system.html',template)
 
 

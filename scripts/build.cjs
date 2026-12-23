@@ -10,4 +10,5 @@ const html=read('game.html')
  .replace('/* LOFI */',()=>read('lofi.js'))
 new Function(html.split('<script>')[1].split('</script>')[0])
 fs.writeFileSync('dist/index.html',html)
-require('./guide.cjs')
+// A stale guide from a prior build must never be part of a Pages upload.
+fs.rmSync('dist/design-system.html',{force:true})

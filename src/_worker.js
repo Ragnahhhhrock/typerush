@@ -6,19 +6,28 @@ const schema=[
  'CREATE TABLE IF NOT EXISTS runs (id TEXT PRIMARY KEY, started INTEGER NOT NULL, slots TEXT NOT NULL)',
  'CREATE INDEX IF NOT EXISTS by_start ON runs(started)',
  'CREATE TABLE IF NOT EXISTS scores (id TEXT PRIMARY KEY, initials TEXT NOT NULL, score INTEGER NOT NULL, correct INTEGER NOT NULL, created INTEGER NOT NULL)',
- 'CREATE INDEX IF NOT EXISTS ranking ON scores(score DESC,correct DESC,created ASC)'
+ 'CREATE INDEX IF NOT EXISTS ranking ON scores(score DESC,correct DESC,created ASC)',
+ 'CREATE TABLE IF NOT EXISTS totals (id INTEGER PRIMARY KEY, correct INTEGER NOT NULL)',
+ 'INSERT OR IGNORE INTO totals SELECT 1,COALESCE(SUM(correct),0) FROM scores',
+ 'CREATE TABLE IF NOT EXISTS counted (id TEXT PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE, correct INTEGER NOT NULL)'
 ]
 let init
 async function handle(request,env){
  const url=new URL(request.url), path=url.pathname
+ // Pages would otherwise serve the game as a fallback for this retired page.
+ if(/^\/design-system(?:\.html)?\/*$/i.test(path)){
+   return new Response('404 - Page not found',{status:404,headers:{...headers,'Content-Type':'text/plain; charset=utf-8','X-Robots-Tag':'noindex'}})
+ }
  if(!path.startsWith('/api/'))return env.ASSETS.fetch(request)
  const db=env.SCORES
  if(!db)return send({error:'Leaderboard offline'},503)
- if(!['/api/scores','/api/start'].includes(path))return send({error:'Unknown endpoint'},404)
+ if(!['/api/scores','/api/start','/api/guesses'].includes(path))return send({error:'Unknown endpoint'},404)
  if(request.method!=='GET' && request.method!=='POST')return send({error:'Method not allowed'},405)
  if(request.method==='POST' && (request.headers.get('Origin')!==url.origin || request.headers.get('Content-Type')!=='application/json'))return send({error:'Expected game submission'},403)
  if(!init)init=db.batch(schema.map(sql=>db.prepare(sql))).catch(e=>{init=null;throw e})
  await init
+ const total=async()=>send(await db.prepare('SELECT correct FROM totals WHERE id=1').first())
+ if(path==='/api/guesses'&&request.method==='GET')return total()
  const top=async()=>send({scores:(await db.prepare('SELECT initials,score,correct,created FROM scores ORDER BY score DESC,correct DESC,created LIMIT 10').all()).results})
  if(request.method==='GET')return path==='/api/scores'?top():send({error:'POST required'},405)
  const now=Date.now()
@@ -33,7 +42,9 @@ async function handle(request,env){
    return send({id,slots})
  }
  const body=await request.json().catch(()=>null)
- if(!body||typeof body.id!=='string'||body.id.length!==36||typeof body.initials!=='string'||!/^[A-Z0-9]{1,3}$/.test(body.initials)||!Array.isArray(body.moves)||body.moves.length!==10)return send({error:'Check initials and game'},400)
+ const partial=path==='/api/guesses'
+ if(!body||typeof body.id!=='string'||body.id.length!==36||!Array.isArray(body.moves)||body.moves.length<1||body.moves.length>10)return send({error:'Check game'},400)
+ if(!partial&&(typeof body.initials!=='string'||!/^[A-Z0-9]{1,3}$/.test(body.initials)||body.moves.length!==10))return send({error:'Check initials and game'},400)
  const run=await db.prepare('SELECT * FROM runs WHERE id=?').bind(body.id).first()
  if(!run||now-run.started>ttl)return send({error:'Game expired or already posted'},409)
  let score=0,correct=0,elapsed=0
@@ -46,7 +57,18 @@ async function handle(request,env){
   if(choice===Number(run.slots[n])){correct++;score+=100+Math.ceil(100*(limit-ms)/limit)}
  }
  if(now-run.started+1800<elapsed)return send({error:'Game timing invalid'},400)
- const [saved]=await db.batch([
+ // Count only the increase for each run. D1 executes a batch atomically,
+ // so a retry, late round or leaderboard post cannot double count a guess.
+ const tally=[
+   db.prepare('UPDATE totals SET correct=correct+MAX(0,?-COALESCE((SELECT correct FROM counted WHERE id=?),0)) WHERE id=1 AND EXISTS(SELECT 1 FROM runs WHERE id=?)').bind(correct,body.id,body.id),
+   db.prepare('INSERT INTO counted SELECT id,? FROM runs WHERE id=? ON CONFLICT(id) DO UPDATE SET correct=MAX(counted.correct,excluded.correct)').bind(correct,body.id)
+ ]
+ if(partial){
+   await db.batch(tally)
+   return total()
+ }
+ const [,,saved]=await db.batch([
+   ...tally,
    db.prepare('INSERT OR IGNORE INTO scores(id,initials,score,correct,created) SELECT id,?,?,?,? FROM runs WHERE id=?').bind(body.initials,score,correct,now,body.id),
    db.prepare('DELETE FROM runs WHERE id=?').bind(body.id),
    db.prepare('DELETE FROM scores WHERE id IN (SELECT id FROM scores ORDER BY score DESC,correct DESC,created ASC LIMIT -1 OFFSET 100)')

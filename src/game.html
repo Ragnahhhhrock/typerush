@@ -209,6 +209,11 @@ tr.mine{background:#ffed99}
 #entry button{width:auto;font-size:1rem;min-height:49px;border-radius:12px;flex:1}
 .buttons{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
 #quit{width:100%;min-height:48px;margin-top:10px}
+#audioSettings{margin:12px auto 0}
+#audioSettings .link{min-height:44px;padding-inline:6px}
+#testSound{display:block;margin:8px auto 0;min-height:44px;border:2px solid var(--ink);border-radius:14px;padding:7px 20px;font-weight:bold;background:var(--yellow)}
+#soundStatus{display:block;font-size:.9rem;line-height:1.35;margin-top:9px}
+#soundStatus:empty{display:none}
 #startStatus{font-size:1rem;min-height:0}
 #startStatus:not(:empty){margin-top:10px}
 @media(max-height:700px){#home .art{width:min(77%,43svh);margin-bottom:22px}#home p{margin-bottom:15px}.scoresBtn{min-height:42px;padding:7px}.meta{margin-top:5px}}
@@ -293,6 +298,39 @@ tr.mine{background:#ffed99}
  #leaders{grid-column:2;grid-row:4}
  #startStatus,#home .meta{display:none}
 }
+#tally{display:flex;align-items:center;justify-content:center;gap:12px;margin:clamp(12px,2svh,20px) auto 0;max-width:100%;line-height:1.1}
+#guessTotal{display:block;font:900 clamp(1.55rem,3.8svh,2.15rem)/1 Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.04em;min-width:2.1em;padding:4px 10px;background:var(--mint);border:2px solid var(--ink);border-radius:12px;box-shadow:2px 3px var(--ink);transform:rotate(-3deg)}
+#tally span{display:flex;flex-direction:column;text-align:left;gap:3px;font-size:clamp(.9rem,4vw,1.05rem);font-weight:800;letter-spacing:-.025em}
+#tally small{font-size:.67rem;font-weight:800;text-transform:uppercase;letter-spacing:.115em}
+@media(prefers-reduced-motion:no-preference){
+ #tally{animation:deal .4s .42s backwards}
+ #guessTotal.landed{animation:pop .37s ease-out}
+}
+@media(max-height:860px){
+ #home .art{width:min(72%,33svh);margin-bottom:clamp(12px,2svh,20px)}
+ #home{padding-top:8px}
+ #home .coffee{margin-top:10px}
+ #demo{margin-top:14px;margin-bottom:16px}
+}
+@media(max-height:760px) and (orientation:portrait){
+ #home .meta{display:none}
+ #home .art{width:29svh;margin-bottom:11px}
+ #tally{margin-top:11px}
+}
+@media(max-height:635px) and (orientation:portrait){
+ #home .art{width:24svh;margin-bottom:8px}
+ #home h1{width:32svh}
+ #home{padding-top:3px}
+ #home #leaders{display:none}
+ #demo{margin:10px 0 13px}
+ #guessTotal{font-size:1.4rem}
+}
+@media(max-height:490px) and (orientation:landscape){
+ #tally{grid-column:1;grid-row:2;margin:0 auto;gap:6px}
+ #tally span{font-size:.8rem}
+ #home .art{grid-row:1;width:min(68%,33svh)}
+ #demo{margin:0 auto}
+}
 </style>
 </head>
 <body>
@@ -330,6 +368,7 @@ tr.mine{background:#ffed99}
 <h1 aria-label="Type Rush"><span id="firstTitle" class="lettering" aria-hidden="true"></span><span id="lastTitle" class="lettering" aria-hidden="true"></span>
 <svg class="swoop" viewBox="0 0 195 18" preserveAspectRatio="none"><path d="M3 11Q83-6 180 6Q201 11 189 12Q86 7 6 18Q-3 18 3 11"/></svg>
 </h1>
+<div id="tally"><strong id="guessTotal">–</strong><span>Correct font guesses<small id="guessScope">All players</small></span></div>
 <section id="demo" aria-label="How to play">
  <div class="demoLine">
   <span class="demoBadge">Demo</span>
@@ -375,7 +414,10 @@ tr.mine{background:#ffed99}
 <dialog id="modal" aria-labelledby="modalTitle">
 <div class="roundhead"><h2 id="modalTitle"></h2><button class="circle" id="close" aria-label="Close"><svg><use href="#cross"/></svg></button></div>
 <div id="content"></div>
-<div id="audioSettings" hidden><button id="musicSwitch" class="link">Music</button><button id="fxSwitch" class="link">Sound effects</button></div>
+<div id="audioSettings" hidden>
+<button id="musicSwitch" class="link">Music</button><button id="fxSwitch" class="link">Sound effects</button>
+<button id="testSound">Test sound</button><span id="soundStatus" role="status"></span>
+</div>
 <button id="done" class="primary">Got it</button>
 <button id="quit" class="link" hidden>Quit to menu</button>
 </dialog>
@@ -398,7 +440,8 @@ const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)')
 /* LOFI */
 const audioFiles={music:true,fx:true}
 const sound=(()=>{
- let context,fx,music,active=false,lastKey=-1
+ let context,fx,music,active=false,lastKey=-1,preview=false,queued=null,previousSession
+ let previewTimer,releaseTimer
  const prefs={music:true,fx:true}
  try{Object.assign(prefs,JSON.parse(localStorage.getItem('rush-audio')))}catch{}
  const enabled=!!(audioFiles.music||audioFiles.fx)
@@ -411,21 +454,64 @@ const sound=(()=>{
      button.setAttribute('aria-pressed',String(prefs[key]))
    }
  }
- function unlock(){
-   if(!enabled)return
+ const status=$('soundStatus')
+ function session(on){
    try{
-     if(audioFiles.fx&&!context){
+     const s=window.navigator?.audioSession
+     if(!s)return
+     if(on){
+       if(previousSession===undefined)previousSession=s.type
+       if(s.type!=='playback')s.type='playback'
+     }else if(previousSession!==undefined){
+       if(s.type==='playback')s.type=previousSession
+       previousSession=undefined
+     }
+   }catch{} // The Audio Session API is optional.
+ }
+ function failed(){
+   status.textContent='Audio could not start. Tap Test sound to retry.'
+ }
+ function ready(ctx){
+   if(ctx!==context||ctx.state!=='running'||document.hidden)return
+   sync()
+   if(queued){
+     const key=queued
+     queued=null
+     play(key)
+   }
+ }
+ function unlock(){
+   if(!enabled||document.hidden||(!prefs.music&&!prefs.fx))return
+   session(true)
+   try{
+     if(!context||context.state==='closed'){
+       fx=music=null;lastKey=-1
        context=new (window.AudioContext||window.webkitAudioContext)()
+       const ctx=context
+       ctx.onstatechange=()=>ready(ctx)
+     }
+     const ctx=context
+     // Both calls happen during the originating tap, before any async work.
+     if(ctx.state!=='running'||!fx){
+       ctx.resume().then(()=>ready(ctx),()=>{if(ctx===context)failed()})
+       const primer=ctx.createBufferSource()
+       primer.buffer=ctx.createBuffer(1,1,ctx.sampleRate)
+       primer.connect(ctx.destination);primer.start(0)
+     }
+     if(!fx){
        const length=Math.ceil(context.sampleRate*.6)
        fx=context.createBuffer(1,length,context.sampleRate)
        const samples=fx.getChannelData(0)
        for(let i=0;i<length;i++)samples[i]=Math.random()*2-1
      }
-     if(context)context.resume().catch(()=>{})
-   }catch{}
+   }catch{failed()}
  }
  function play(key){
-   if(!prefs.fx||!fx||!context||context.state!=='running')return
+   if(!prefs.fx||!fx||!context||document.hidden)return
+   if(context.state!=='running'){
+     if(!queued||key!=='key')queued=key
+     return
+   }
    const now=context.currentTime
    if(key==='key'&&now-lastKey<.05)return
    if(key==='key')lastKey=now
@@ -458,18 +544,65 @@ const sound=(()=>{
    }
  }
  function sync(){
-   if(active&&prefs.music&&context&&!document.hidden){
-     try{music??=createMusic(context);music.play()}catch{}
+   if((active||preview)&&prefs.music&&context&&!document.hidden){
+     try{music??=createMusic(context);music.play()}catch{failed()}
    }else music?.pause()
  }
+ function stopPreview(){
+   if(!preview)return
+   preview=false;clearTimeout(previewTimer);queued=null
+   if(!active){music?.pause(true);session(false)}
+   if(status.textContent==='Playing sample…')status.textContent=''
+ }
+ function test(){
+   stopPreview()
+   if(!prefs.music&&!prefs.fx){status.textContent='Turn on music or effects first.';return}
+   status.textContent='Playing sample…'
+   // A fresh context also recovers a stalled output after an iOS interruption.
+   if(context&&context.state!=='running'){
+     context.onstatechange=null
+     context.close().catch(()=>{})
+     context=music=fx=null
+   }
+   preview=true;unlock();sync();play('hit')
+   previewTimer=setTimeout(()=>{
+     if(context?.state!=='running')failed()
+     stopPreview()
+   },3000)
+ }
+ $('testSound').onclick=test
  for(const key of ['music','fx'])$(key+'Switch').onclick=()=>{
+   stopPreview();status.textContent=''
    prefs[key]=!prefs[key];refresh()
    try{localStorage.setItem('rush-audio',JSON.stringify(prefs))}catch{}
-   if(!paused){unlock();sync();if(key==='fx')play('key')}
+   if(prefs[key])test()
  }
  refresh()
- $('audio').onclick=()=>popup('Sound','', 'Done')
- return {enabled,play,unlock,start(){unlock();active=true;sync();play('shuffle')},stop(){active=false;music?.pause(true)},pause(){active=false;sync();if(context)context.suspend().catch(()=>{})},resume(){unlock();active=true;sync()}}
+ $('audio').onclick=()=>{status.textContent='';popup('Sound','', 'Done')}
+ function recover(){
+   if(active&&!document.hidden&&(context?.state!=='running'||!music&&prefs.music)){
+     unlock();sync()
+   }
+ }
+ document.addEventListener('touchend',recover,{passive:true,capture:true})
+ document.addEventListener('click',recover,true)
+ document.addEventListener('visibilitychange',()=>{
+   if(document.hidden){stopPreview();queued=null;session(false);sync()}
+   else if(active){unlock();sync()}
+ })
+ function begin(){
+   stopPreview();active=true;unlock();sync()
+ }
+ function pause(reset=false){
+   stopPreview();active=false;queued=null;status.textContent=''
+   music?.pause(reset);session(false)
+   if(context?.state==='running')context.suspend().catch(()=>{})
+ }
+ return {enabled,play,unlock,stopPreview,
+   shuffle(){if(!prefs.fx)return;unlock();play('shuffle')
+     if(context){clearTimeout(releaseTimer);releaseTimer=setTimeout(()=>{if(!active&&!preview){queued=null;session(false)}},650)}
+   },
+   start(){begin();play('shuffle')},stop(){pause(true)},pause(){pause()},resume:begin}
 })()
 function lettering(node,model,label,delay=null){
  const {w,h,letters}=model
@@ -488,7 +621,7 @@ function lettering(node,model,label,delay=null){
 lettering($('firstTitle'),art.title,null,310)
 lettering($('lastTitle'),art.font,null,674)
 $('fan').onclick=()=>{
- sound.unlock();sound.play('shuffle')
+ sound.shuffle()
  if(reduceMotion.matches)return
  restartDemo()
  for(const motion of $('home').getAnimations({subtree:true})){
@@ -588,6 +721,7 @@ function makeDeck(){
  })
 }
 function changeView(id){
+ if(id==='home')loadTotal()
  for(const view of ['home','play','result'])$(view).hidden=view!==id
  if(id==='home')restartDemo();else tutorial.halt()
  $('nav').hidden=id==='play'
@@ -601,12 +735,44 @@ let runId=null,posting=false,sessionIndex=0
 async function api(path,data){
  const abort=new AbortController(), timer=setTimeout(()=>abort.abort(),4500)
  try{
-   const response=await fetch('/api/'+path,{signal:abort.signal,cache:'no-store',...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})})
+   const response=await fetch('/api/'+path,{signal:abort.signal,cache:'no-store',keepalive:path==='guesses'&&!!data,...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})})
    const value=await response.json()
    if(!response.ok)throw Error(value.error||'Unavailable')
    return value
  }finally{clearTimeout(timer)}
 }
+let sharedTotal=null,countFrame=null
+function showTotal(total,shared){
+ const number=$('guessTotal')
+ $('guessScope').textContent=shared?'All players':'This device'
+ if(countFrame!==null)cancelAnimationFrame(countFrame)
+ if(reduceMotion.matches||typeof location==='undefined'){
+   number.textContent=fmt(total)
+   return
+ }
+ number.classList.remove('landed')
+ const start=Math.max(performance.now()+120,600)
+ function step(now){
+   const progress=Math.min(1,Math.max(0,(now-start)/1150))
+   number.textContent=fmt(Math.floor(total*(1-(1-progress)**3)))
+   if(progress<1)countFrame=requestAnimationFrame(step)
+   else{countFrame=null;number.classList.add('landed')}
+ }
+ countFrame=requestAnimationFrame(step)
+}
+function acceptTotal({correct}){
+ if(!Number.isSafeInteger(correct)||correct<0)return
+ const previous=sharedTotal
+ sharedTotal=Math.max(sharedTotal||0,correct)
+ if(phase==='home'&&(previous!==sharedTotal||$('guessScope').textContent!=='All players'))showTotal(sharedTotal,true)
+}
+async function loadTotal(){
+ if(!onlineGame)return showTotal(stats.correct,false)
+ if(sharedTotal!==null)showTotal(sharedTotal,true)
+ try{acceptTotal(await api('guesses'))}
+ catch{if(phase==='home'&&sharedTotal===null)showTotal(stats.correct,false)}
+}
+loadTotal()
 async function start(){
  if(phase==='connecting'||posting)return
  tutorial.halt()
@@ -759,6 +925,9 @@ function answer(i){
  const ms=i<0?duration:Math.max(0,Math.min(duration-1,Math.floor(duration-left)))
  const pts=yes?100+Math.ceil(100*(duration-ms)/duration):0
  answersLog.push({yes,pts,choice:i,ms})
+ if(runId&&(yes||index===9)){
+   api('guesses',{id:runId,moves:answersLog.map(a=>[a.choice,a.ms])}).then(acceptTotal).catch(()=>{})
+ }
  sound.play(yes?'hit':'miss')
  track('event','round_end',{round_number:index+1,correct:yes?1:0,timed_out:i===-1?1:0,response_ms:ms})
  phase='feedback';score+=pts;progress()
@@ -813,6 +982,7 @@ function showStats(){
  popup('Statistics','<dl>'+rows.map(([title,v])=>'<div><dt>'+title+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>','Close')
 }
 $('modal').onclose=()=>{
+ sound.stopPreview()
  tutorial.resume()
  if(!paused)return
  paused=false;$('play').style.visibility=''
@@ -822,7 +992,10 @@ $('modal').onclose=()=>{
  if(document.hidden)pauseGame()
  }
 }
-$('close').onclick=$('done').onclick=()=>$('modal').close()
+$('close').onclick=$('done').onclick=()=>{
+ if(paused){sound.stopPreview();sound.unlock()}
+ $('modal').close()
+}
 $('quit').onclick=()=>{track('event','game_quit',{round_number:index+1});mainMenu();$('play').style.visibility='';$('modal').close()}
 $('begin').onclick=$('again').onclick=start
 $('menu').onclick=mainMenu

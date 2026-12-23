@@ -1,6 +1,6 @@
 # Type Rush
 
-[Play Type Rush](https://typerush.30products30days.com/) · [Design system](https://typerush.30products30days.com/design-system)
+[Play Type Rush](https://typerush.30products30days.com/)
 
 Remember the lettering, then pick its typeface from four cards. Ten rounds get progressively shorter. A correct answer earns 100 points plus up to 100 more for speed.
 
@@ -22,7 +22,7 @@ Open `dist/index.html` to play offline. Scores on this device use local storage.
 - `src/game.html` contains the mobile UI, animated tutorial, game logic, metadata and analytics.
 - `src/rush.json` contains the rendered lettering and card artwork. No system fonts are required for the samples.
 - `src/lofi.js` renders a looping soundtrack with Web Audio. Music and effects have separate switches.
-- `src/type-rush.css` provides shared design tokens. The build embeds them into the game and the guide in `src/system.html`.
+- `src/type-rush.css` provides shared design tokens. To preview the style guide locally after building, run `node scripts/guide.cjs` and open `local/design-system.html`. Only `dist/` is deployed.
 - `src/_worker.js` handles game sessions and leaderboard requests. It creates the tables on first use.
 - `assets/` holds the Open Graph and X card images.
 - `scripts/` builds the site and `test/` checks the game, tutorial, music, images, metadata and score handling.

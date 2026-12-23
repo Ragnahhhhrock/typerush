@@ -51,7 +51,7 @@ function makeLoop(context){
 }
 function createMusic(context){
  const buffer=makeLoop(context),gain=context.createGain()
- gain.gain.value=.58
+ gain.gain.value=.9
  gain.connect(context.destination)
  let source=null,offset=0,started=0
  return {
