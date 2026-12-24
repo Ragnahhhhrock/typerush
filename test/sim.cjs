@@ -27,7 +27,8 @@ assert.equal(run('fonts.length'),16)
 run(fs.readFileSync('dist/more-fonts.js','utf8'))
 assert.equal(run('fonts.length'),28)
 assert.equal(run('new Set(fonts.map(f=>f.name)).size'),28)
-assert(run('fonts.every(f=>f.samples.every((row,i)=>row.every((s,j)=>s.letters.length===words[i].split(" ")[j].length)))'))
+assert(run('words.every((line,i)=>line.split(" ").length===8&&line.split(" ").every(w=>w.length===10-i))'))
+assert(run('fonts.every(f=>f.samples.every((row,i)=>row.length===8&&row.every((s,j)=>s.letters.length===words[i].split(" ")[j].length)))'))
 async function simulate(){
 for(let g=0;g<100;g++){
  motion.matches=g>=90
