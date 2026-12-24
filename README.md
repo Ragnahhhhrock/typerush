@@ -21,6 +21,8 @@ Open `dist/index.html` to play offline. Scores on this device use local storage.
 
 - `src/game.html` contains the mobile UI, animated tutorial, game logic, metadata and analytics.
 - `src/rush.json` contains the rendered lettering and card artwork. No system fonts are required for the samples.
+- `src/more-fonts.json` holds the additional typefaces. They load after the page, so the first view stays quick.
+- `scripts/add-fonts.py` renders new typefaces and the tutorial word from font files.
 - `src/lofi.js` renders a looping soundtrack with Web Audio. Music and effects have separate switches.
 - `src/type-rush.css` provides shared design tokens. To preview the style guide locally after building, run `node scripts/guide.cjs` and open `local/design-system.html`. Only `dist/` is deployed.
 - `src/_worker.js` handles game sessions and leaderboard requests. It creates the tables on first use.

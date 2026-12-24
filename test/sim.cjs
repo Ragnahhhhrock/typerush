@@ -21,6 +21,13 @@ run(raw.split('<script>')[1].split('</script>')[0])
 assert.equal(ids.get('firstTitle').children.length,4)
 assert.equal(ids.get('lastTitle').children.length,4)
 ids.get('fan').onclick()
+// The extra typefaces arrive in their own file and join the same deck.
+assert(raw.includes('<script src="more-fonts.js" async>'))
+assert.equal(run('fonts.length'),16)
+run(fs.readFileSync('dist/more-fonts.js','utf8'))
+assert.equal(run('fonts.length'),28)
+assert.equal(run('new Set(fonts.map(f=>f.name)).size'),28)
+assert(run('fonts.every(f=>f.samples.every((row,i)=>row.every((s,j)=>s.letters.length===words[i].split(" ")[j].length)))'))
 async function simulate(){
 for(let g=0;g<100;g++){
  motion.matches=g>=90
