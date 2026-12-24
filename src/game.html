@@ -422,7 +422,7 @@ tr.mine{background:#ffed99}
 <button id="quit" class="link" hidden>Quit to menu</button>
 </dialog>
 <script>
-const {fonts,art,words}=DECK;
+const {fonts,art,words,demo}=DECK;
 document.querySelectorAll('[data-art]').forEach(img=>img.src=art[img.dataset.art])
 const $=id=>document.getElementById(id)
 const onlineGame=typeof location!=='undefined' && location.protocol==='https:'
@@ -641,13 +641,13 @@ document.querySelectorAll('a.coffee').forEach(link=>link.addEventListener('click
 // The demo uses the same samples as a game, without creating a scoring session.
 const tutorial=(()=>{
  const button=$('demoControl'),label=$('demoText'),strip=$('demoProgress'),word=$('demoWord'),picks=$('demoPicks'),hand=$('demoHand')
- const chars=lettering(word,fonts[1].samples[5][0],'Magic')
- const cards=[5,0,1,6].map(i=>{
+ const chars=lettering(word,demo.sample,demo.text)
+ const cards=[0,1,5,6].map(i=>{
    const box=document.createElement('span'),a=new Image(),b=document.createElement('span')
    box.className='miniChoice';a.src=fonts[i].example;a.alt='';b.textContent=fonts[i].name
    box.append(a,b);picks.append(box);return box
  })
- const prompts=['Remember the font','Tap the matching font','Correct! It’s Impact.','Faster guesses score more']
+ const prompts=['Remember the font','Tap the matching font','Correct! It’s Arial.','Faster guesses score more']
  const stops=[0,3450,6200,7960],end=9950
  let time=0,step=-1,frame=0,last=0,playing=false,userPaused=false,complete=false
  const control=(caption,svg)=>{
@@ -1077,4 +1077,6 @@ document.addEventListener('keydown',e=>{
  if(phase==='feedback'&&e.key==='Enter'&&document.activeElement!==$('pause')){e.preventDefault();advance()}
 })
 </script>
+<!-- Extra typefaces join the deck once loaded. Games started sooner use the first 16. -->
+<script src="more-fonts.js" async></script>
 </body></html>

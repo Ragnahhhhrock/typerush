@@ -15,10 +15,11 @@ new Function('require',src+`
 const control=ids.get('demoControl'), label=ids.get('demoText')
 function playTo(a,b){for(let t=a;t<=b;t+=20)if(frame)frame(t)}
 playTo(10,2010)
+assert.equal(ids.get('demoWord')['aria-label'],'Example')
 assert.equal(label.textContent,'Remember the font')
 control.onclick();assert.equal(control.title,'Resume tutorial');assert(!frame)
 control.onclick();playTo(4010,6500);assert.equal(label.textContent,'Tap the matching font')
-playTo(6510,9100);assert.equal(label.textContent,'Correct! It’s Impact.')
+playTo(6510,9100);assert.equal(label.textContent,'Correct! It’s Arial.')
 playTo(9110,13010);assert.equal(control.title,'Replay tutorial')
 control.onclick();assert.equal(control.title,'Pause tutorial')
 motion.matches=true;run('restartDemo()')
