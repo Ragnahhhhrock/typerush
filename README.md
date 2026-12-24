@@ -32,8 +32,10 @@ Open `dist/index.html` to play offline. Scores on this device use local storage.
 
 ## Deploy
 
-Build first. Upload the contents of `dist/` at the root of a Cloudflare Pages deployment, keeping `_worker.js` alongside `index.html`. Bind the D1 database as `SCORES`. Use a separate database for any preview that needs shared scores.
+Every push to `main` publishes the site. `.github/workflows/publish.yml` runs the tests, builds `dist/`, uploads it to the Cloudflare Pages project `typerush-30p30d`, then checks that the live site serves that commit and that the leaderboard responds. Pull requests run the tests only. `/version.txt` on the live site shows the published commit.
 
-The production project is `typerush-30p30d`. It uses direct upload. A GitHub commit alone does not publish a release.
+The workflow needs two repository secrets: `CLOUDFLARE_API_TOKEN` (Account, Cloudflare Pages, Edit) and `CLOUDFLARE_ACCOUNT_ID`. The D1 database is bound to the Pages project as `SCORES`, so publishing leaves its data alone. Use a separate database for any preview that needs shared scores.
+
+To publish by hand, build and run `npx wrangler pages deploy dist --project-name typerush-30p30d --branch main`.
 
 For a fork, replace the canonical host, analytics measurement ID and Stripe payment link in the templates and update the corresponding tests before publishing.

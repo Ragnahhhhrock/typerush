@@ -1,0 +1,68 @@
+name: Test and publish
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm test
+
+  publish:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # One release at a time, so an older commit never lands on top of a newer one.
+    concurrency:
+      group: publish-production
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Build
+        run: |
+          npm run build
+          echo "$GITHUB_SHA" > dist/version.txt
+      - name: Publish to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets, then run this again."
+            exit 1
+          fi
+          npx --yes wrangler@4.177.0 pages deploy dist --project-name typerush-30p30d --branch main --commit-hash "$GITHUB_SHA"
+      - name: Check the live site
+        env:
+          SITE: https://typerush.30products30days.com
+        run: |
+          for attempt in $(seq 1 20); do
+            live=$(curl -fsS "$SITE/version.txt?$GITHUB_SHA-$attempt" || true)
+            [ "$live" = "$GITHUB_SHA" ] && break
+            sleep 6
+          done
+          if [ "$live" != "$GITHUB_SHA" ]; then
+            echo "::error::The live site is not serving this commit."
+            exit 1
+          fi
+          # Read only: these confirm the leaderboard and shared count are still connected.
+          curl -fsS "$SITE/api/scores" | jq -e '.scores | type == "array"'
+          curl -fsS "$SITE/api/guesses" | jq -e '.correct | type == "number"'
