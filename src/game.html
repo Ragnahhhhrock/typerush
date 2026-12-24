@@ -228,7 +228,7 @@ tr.mine{background:#ffed99}
 .srOnly{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
 #demo{margin:clamp(14px,2.2svh,24px) 0 clamp(18px,2.8svh,28px);background:var(--paper);border:var(--edge);border-radius:var(--radius);box-shadow:var(--shadow);padding:3px 12px 12px}
 .demoLine{display:flex;align-items:center;justify-content:space-between;gap:6px;height:44px}
-.demoBadge{background:var(--lilac);border:1.5px solid var(--ink);font-size:.75rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:3px 6px;border-radius:7px;transform:rotate(-3deg)}
+.demoBadge{background:var(--lilac);border:1.5px solid var(--ink);font-size:.75rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:3px 6px;border-radius:7px;transform:rotate(-3deg);white-space:nowrap}
 #demoText{font-size:clamp(.875rem,3.9vw,1.04rem);font-weight:700;letter-spacing:-.025em;white-space:nowrap}
 #demoText.typing:after{content:"";display:inline-block;background:currentColor;width:2px;height:1em;vertical-align:-.13em;margin-left:2px}
 #demoControl{display:grid;place-items:center;width:44px;height:44px;margin-right:-8px;border-radius:50%}
@@ -287,7 +287,7 @@ tr.mine{background:#ffed99}
  #home .art{width:29svh;margin-bottom:12px}#home h1{width:36svh}
  #home .meta{display:none}
 }
-@media(max-width:355px){#demo{padding-inline:7px}.demoBadge{padding:3px 4px}#demoText{font-size:.83rem}.demoLine{gap:2px}#demoPicks{gap:3px}}
+@media(max-width:355px){#demo{padding-inline:7px}.demoBadge{padding:3px 4px;font-size:.65rem}.miniChoice{font-size:.68rem}#demoText{font-size:.83rem}.demoLine{gap:2px}#demoPicks{gap:3px}}
 @media(max-height:490px) and (orientation:landscape){
  #home{display:grid;grid-template-columns:41% 55%;grid-template-rows:auto auto auto auto;gap:6px 4%;padding:5px 0}
  #home .art{grid-column:1;grid-row:1/3;margin:auto;width:min(90%,51svh)}
@@ -371,7 +371,7 @@ tr.mine{background:#ffed99}
 <div id="tally"><strong id="guessTotal">–</strong><span>Correct font guesses<small id="guessScope">All players</small></span></div>
 <section id="demo" aria-label="How to play">
  <div class="demoLine">
-  <span class="demoBadge">Demo</span>
+  <span class="demoBadge" id="demoBadge">Demo</span>
   <span id="demoText" aria-hidden="true">Remember the font</span>
   <button id="demoControl" aria-label="Pause tutorial"><svg aria-hidden="true"><use href="#pauseIcon"/></svg></button>
  </div>
@@ -422,7 +422,15 @@ tr.mine{background:#ffed99}
 <button id="quit" class="link" hidden>Quit to menu</button>
 </dialog>
 <script>
-const {fonts,art,words,demo}=DECK;
+const {fonts,art,words,demos}=DECK;
+// Later words reuse drawn letters: [line, word, letter] points at the image.
+function linkLetters(font){
+ for(const line of font.samples)for(const {letters} of line)for(const letter of letters){
+   if(Array.isArray(letter[4])){const [i,j,k]=letter[4];letter[4]=font.samples[i][j].letters[k][4]}
+ }
+ return font
+}
+fonts.forEach(linkLetters)
 document.querySelectorAll('[data-art]').forEach(img=>img.src=art[img.dataset.art])
 const $=id=>document.getElementById(id)
 const onlineGame=typeof location!=='undefined' && location.protocol==='https:'
@@ -641,15 +649,26 @@ document.querySelectorAll('a.coffee').forEach(link=>link.addEventListener('click
 // The demo uses the same samples as a game, without creating a scoring session.
 const tutorial=(()=>{
  const button=$('demoControl'),label=$('demoText'),strip=$('demoProgress'),word=$('demoWord'),picks=$('demoPicks'),hand=$('demoHand')
- const chars=lettering(word,demo.sample,demo.text)
- const cards=[0,1,5,6].map(i=>{
+ const named=name=>fonts.find(f=>f.name===name)
+ // One set of four cards per demo round. The answer sits in a different place each time.
+ const deals=[['Georgia','Impact','Arial','Papyrus'],['Times New Roman','Verdana','Stencil','Brush Script MT'],['Courier New','Rockwell','Impact','Comic Sans MS']]
+ let chars,cards,slot
+ function deal(n){
+ const {font,text,sample}=demos[n]
+ $('demoBadge').textContent='Demo '+(n+1)+'/'+demos.length
+ chars=lettering(word,sample,text)
+ slot=deals[n].indexOf(font);hand.style.left=13+slot*25+'%'
+ prompts[2]='Yes, '+font+'!'
+ picks.replaceChildren()
+ cards=deals[n].map(named).map(({name,example})=>{
    const box=document.createElement('span'),a=new Image(),b=document.createElement('span')
-   box.className='miniChoice';a.src=fonts[i].example;a.alt='';b.textContent=fonts[i].name
+   box.className='miniChoice';a.src=example;a.alt='';b.textContent=name
    box.append(a,b);picks.append(box);return box
  })
- const prompts=['Remember the font','Tap the matching font','Correct! It’s Arial.','Faster guesses score more']
- const stops=[0,3450,6200,7960],end=9950
- let time=0,step=-1,frame=0,last=0,playing=false,userPaused=false,complete=false
+ }
+ const prompts=['Remember the font','Tap the matching font','','Faster guesses score more']
+ const stops=[0,3450,6200,7960],end=9950,final=demos.length-1
+ let round=0,dealt=-1,time=0,step=-1,frame=0,last=0,playing=false,userPaused=false,complete=false
  const control=(caption,svg)=>{
     button.setAttribute('aria-label',caption);button.title=caption;button.innerHTML=svg
  }
@@ -660,11 +679,12 @@ const tutorial=(()=>{
    else control('Pause tutorial',icon('pauseIcon'))
  }
  function render(){
+   if(round!==dealt){dealt=round;step=-1;deal(round)}
    const i=time>=stops[3]?3:time>=stops[2]?2:time>=stops[1]?1:0
    const dt=time-stops[i],still=reduceMotion.matches
    if(step!==i){
      step=i;word.hidden=i!==0;picks.hidden=i===0
-     if(i>=2)cards[2].classList.add('chosen');else cards[2].classList.remove('chosen')
+     if(i>=2)cards[slot].classList.add('chosen');else cards[slot].classList.remove('chosen')
      strip.style.background=i>=2?'#24915b':i===1?'var(--ink)':'var(--lilac)'
    }
    const text=prompts[i],n=still?text.length:Math.min(text.length,Math.floor(dt/32)+1)
@@ -684,7 +704,10 @@ const tutorial=(()=>{
  function pump(timestamp){
    if(!playing)return
    if(last)time+=Math.min(90,timestamp-last)
-   last=timestamp;render()
+   last=timestamp
+   // Only the final round goes on to the scoring tip.
+   if(round<final&&time>=stops[3]){round++;time=0}
+   render()
    if(time>=end){complete=true;halt();setControl();return}
    frame=requestAnimationFrame(pump)
  }
@@ -693,12 +716,13 @@ const tutorial=(()=>{
    playing=true;frame=requestAnimationFrame(pump)
  }
  function reset(){
-   halt();userPaused=complete=false;time=0;step=-1;render();setControl();resume()
+   halt();userPaused=complete=false;round=0;time=0;step=-1;render();setControl();resume()
  }
  button.onclick=()=>{
    if(complete){track('event','tutorial_replay');reset();return}
    if(reduceMotion.matches){
-     time=stops[step+1];render();complete=step===3
+     if(step===2&&round<final){round++;time=0}else time=stops[step+1]
+     render();complete=step===3
    }else{userPaused=!userPaused;if(userPaused)halt();else resume()}
    setControl()
  }
@@ -715,9 +739,9 @@ function shuffle(items){
 }
 function makeDeck(){
  return shuffle(fonts).slice(0,10).map((font,i)=>{
- const pick=Math.floor(Math.random()*3)
+ const line=words[i].split(' '),pick=Math.floor(Math.random()*line.length)
  const options=shuffle([font,...shuffle(fonts.filter(f=>f!==font)).slice(0,3)])
- return {font,options,sample:font.samples[i][pick],text:words[i].split(' ')[pick],look:3200-i*280,guess:8400-i*600}
+ return {font,options,sample:font.samples[i][pick],text:line[pick],look:3200-i*280,guess:8400-i*600}
  })
 }
 function changeView(id){

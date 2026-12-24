@@ -1,10 +1,11 @@
 """Render type samples for the game. Needs Pillow with Raqm; run from the repo root.
 
-  python3 scripts/add-fonts.py demo path/to/Arial.ttf Example
+  python3 scripts/add-fonts.py demo "Arial" path/to/Arial.ttf Example
   python3 scripts/add-fonts.py font "Lobster" path/to/Lobster-Regular.ttf [weight]
 
-"demo" replaces the home page tutorial word in src/rush.json. "font" adds a typeface
-to src/more-fonts.json, or refreshes it if the name is already there.
+"demo" sets the tutorial round for one of the fonts in src/rush.json. "font" adds a
+typeface to src/more-fonts.json, or refreshes it if the name is already there. Run
+scripts/add-words.py after "font" to lay out the remaining words.
 """
 import base64, io, json, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -77,13 +78,14 @@ def main():
     deck = read(DECK)
     command, *args = sys.argv[1:]
     if command == 'demo':
-        path, word = args
-        deck['demo'] = {'text': word, 'sample': model(word, path)}
+        name, path, word = args
+        entry = {'font': name, 'text': word, 'sample': model(word, path)}
+        deck['demos'] = [d for d in deck.get('demos', []) if d['font'] != name] + [entry]
         write(DECK, deck)
     elif command == 'font':
         name, path, *weight = args
         entry = {
-            'samples': [[model(w, path, *weight) for w in line.split(' ')] for line in deck['words']],
+            'samples': [[model(w, path, *weight) for w in line.split(' ')[:3]] for line in deck['words']],
             'example': example(path, *weight),
             'name': name,
         }

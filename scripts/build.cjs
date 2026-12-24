@@ -10,6 +10,6 @@ const html=read('game.html')
  .replace('/* LOFI */',()=>read('lofi.js'))
 new Function(html.split('<script>')[1].split('</script>')[0])
 fs.writeFileSync('dist/index.html',html)
-fs.writeFileSync('dist/more-fonts.js','fonts.push(...'+read('more-fonts.json').trim()+')\n')
+fs.writeFileSync('dist/more-fonts.js','fonts.push(...'+read('more-fonts.json').trim()+'.map(linkLetters))\n')
 // A stale guide from a prior build must never be part of a Pages upload.
 fs.rmSync('dist/design-system.html',{force:true})
